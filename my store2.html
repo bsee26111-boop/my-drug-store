@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Drug Store — Inventory Management System</title>
+<style>
+*{box-sizing:border-box;font-family:Segoe UI,Arial,sans-serif}
+body{margin:0;background:#f1f6f4;color:#222;font-size:14px}
+.hide{display:none!important}
+.muted{color:#777}
+/* login */
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0b7a5a,#0e4f5c);padding:16px}
+.lbox{background:#fff;width:100%;max-width:400px;padding:28px;border-radius:14px;box-shadow:0 10px 30px #0004}
+.logo{font-size:40px;text-align:center}
+.lbox h1{text-align:center;margin:4px 0}
+.sub{text-align:center;color:#666;margin:0 0 14px}
+.hint{font-size:12px;color:#555;background:#eef7f3;padding:8px;border-radius:6px}
+label{display:block;font-weight:600;margin-top:8px;font-size:13px}
+input,select,textarea{width:100%;padding:9px;margin:4px 0 8px;border:1px solid #bbb;border-radius:6px;font-size:14px}
+/* layout */
+.app{display:flex}
+.side{width:230px;background:#0b3d33;color:#cfe;position:fixed;top:0;bottom:0;left:0;overflow-y:auto;padding-bottom:70px;z-index:20}
+.brand{display:flex;gap:10px;align-items:center;padding:16px;font-size:24px;color:#fff}
+.brand b{font-size:16px;display:block}
+.brand small{display:block;font-size:11px;color:#8fd}
+.grp{font-size:11px;text-transform:uppercase;color:#7bb;padding:12px 16px 4px}
+.side a{display:flex;align-items:center;gap:8px;padding:10px 16px;cursor:pointer;color:#cfe}
+.side a:hover{background:#12594a}
+.side a.on{background:#0b7a5a;color:#fff;font-weight:600}
+.pill{margin-left:auto;background:#e74c3c;color:#fff;border-radius:10px;padding:1px 7px;font-size:11px}
+.me{position:absolute;bottom:0;left:0;right:0;display:flex;gap:8px;align-items:center;padding:10px 14px;background:#082b24;color:#fff}
+.me small{display:block;color:#8fd;font-size:11px}
+.av{width:34px;height:34px;border-radius:50%;background:#0b7a5a;display:flex;align-items:center;justify-content:center;font-weight:bold}
+.lo{margin-left:auto;background:none;border:0;color:#fff;font-size:18px;cursor:pointer}
+.main{margin-left:230px;flex:1;min-width:0}
+.top{display:flex;align-items:center;gap:12px;background:#fff;padding:12px 20px;box-shadow:0 1px 4px #0002;position:sticky;top:0;z-index:10}
+.top h2{margin:0;flex:1}
+.burger{display:none;background:#0b7a5a;color:#fff;border:0;border-radius:6px;padding:7px 11px;font-size:16px}
+#view{padding:18px}
+/* components */
+.card{background:#fff;padding:16px;border-radius:10px;box-shadow:0 1px 5px #0002;margin-bottom:14px}
+.card h3{margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+.lnk{font-size:12px;color:#0b7a5a;cursor:pointer;font-weight:normal}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px}
+.stat{background:#fff;border-radius:10px;padding:14px;box-shadow:0 1px 5px #0002;display:flex;gap:12px;align-items:center}
+.stat .ic{font-size:28px}
+.stat b{font-size:22px;display:block}
+.stat small{color:#777}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.qa{display:flex;flex-wrap:wrap;gap:8px}
+.chart{display:flex;gap:8px;align-items:flex-end;height:150px}
+.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.col .bar{width:65%;background:#0b7a5a;border-radius:4px 4px 0 0;min-height:2px}
+.col small{color:#777;margin-top:4px}
+.act{padding:7px 0;border-bottom:1px solid #eee}
+.act small{display:block;color:#888}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{border-bottom:1px solid #e3e3e3;padding:8px;text-align:left;white-space:nowrap}
+th{background:#e6f4ef;font-size:13px}
+td.empty{text-align:center;color:#888;padding:18px;white-space:normal}
+.btn{border:1px solid #0b7a5a;background:#fff;color:#0b7a5a;padding:8px 14px;border-radius:6px;cursor:pointer;font-weight:600}
+.btn.p{background:#0b7a5a;color:#fff}
+.btn.d{background:#c0392b;border-color:#c0392b;color:#fff}
+.btn.sm{padding:4px 9px;font-size:12px}
+.btn.full{width:100%;margin-top:8px}
+.b{padding:2px 8px;border-radius:10px;font-size:12px;font-weight:600}
+.b.g{background:#d4f5e2;color:#14683a}
+.b.y{background:#fff1c9;color:#8a6100}
+.b.r{background:#fde2df;color:#a3281b}
+.alert{padding:9px;border-radius:6px;margin:8px 0}
+.alert.err{background:#fde2df;color:#a3281b}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.filters input,.filters select{width:auto;margin:0;min-width:160px}
+.bar-h{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tab{border:0;background:#dcebe5;padding:8px 14px;border-radius:6px;cursor:pointer;font-weight:600;color:#0b5b45}
+.tab.on{background:#0b7a5a;color:#fff}
+.chip{display:inline-flex;align-items:center;gap:6px;background:#e6f4ef;padding:5px 10px;border-radius:14px;margin:3px}
+.chip span{cursor:pointer;color:#c0392b;font-weight:bold}
+/* modal */
+.overlay{position:fixed;inset:0;background:#0007;display:flex;align-items:center;justify-content:center;z-index:50;padding:12px}
+.modal{background:#fff;width:100%;max-width:640px;max-height:92vh;overflow-y:auto;border-radius:12px;padding:18px}
+.mh{display:flex;justify-content:space-between;align-items:center}
+.mh h3{margin:0}
+.x{border:0;background:none;font-size:20px;cursor:pointer}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.grid2 .full{grid-column:1/-1}
+.acts{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+#toast{position:fixed;bottom:20px;right:20px;padding:11px 18px;border-radius:8px;color:#fff;opacity:0;pointer-events:none;transition:.3s;z-index:99}
+#toast.show{opacity:1}
+#toast.ok{background:#0b7a5a}
+#toast.err{background:#c0392b}
+@media(max-width:800px){
+ .side{transform:translateX(-100%);transition:.25s}
+ .side.open{transform:none}
+ .main{margin-left:0}
+ .burger{display:block}
+ .grid2{grid-template-columns:1fr}
+}
+@media print{
+ .side,.top,.tabs,.filters,.acts,button{display:none!important}
+ .main{margin:0}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="modal" class="overlay hide" onclick="if(event.target===this)closeM()">
+  <div class="modal"><div class="mh"><h3 id="mt"></h3><button class="x" onclick="closeM()">✕</button></div><div id="mb"></div></div>
+</div>
+<div id="toast"></div>
+
+<script>
+/* ================= HELPERS ================= */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
+let _u=0; const uid=()=>Date.now()*1000+(_u++%1000);
+const money=n=>'Rs '+(Math.round((+n||0)*100)/100).toLocaleString('en-US');
+const sum=a=>a.reduce((s,x)=>s+x.total,0);
+const validEmail=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+const validPhone=p=>/^\d{11}$/.test(p);
+const onlyDigits=el=>{el.value=el.value.replace(/\D/g,'')};
+/* Password: exactly 8 characters, at least 3 numbers, 3 English letters, 2 symbols */
+function validPassword(p){
+  const n=(p.match(/[0-9]/g)||[]).length;
+  const l=(p.match(/[A-Za-z]/g)||[]).length;
+  const s=(p.match(/[^A-Za-z0-9\s]/g)||[]).length;
+  return p.length===8&&n>=3&&l>=3&&s>=2;
+}
+const PWRULE='Password must be exactly 8 characters with at least 3 numbers, 3 English letters and 2 symbols (example: ab#c12$3).';
+
+/* ================= DATABASE ================= */
+const KEY='mydrugstore_ims_v1';
+function defaults(){
+  const mk=(name,cat,form,str,price,reorder,qty,exp)=>{
+    const id=uid();
+    return{p:{id,name,category:cat,form,strength:str,manufacturer:'',barcode:'',price,reorder,qty,added:today()},
+           b:{id:uid(),productId:id,batch:'OPENING',expiry:exp,qty}};
+  };
+  const s=[mk('Panadol','Tablets','Tablet','500mg',30,20,100,addDays(400)),
+           mk('Brufen','Tablets','Tablet','400mg',50,20,80,addDays(300)),
+           mk('Disprin','Tablets','Tablet','300mg',10,20,15,addDays(60))];
+  return{settings:{name:'My Drug Store',address:'',phone:'',email:'',license:''},
+    categories:['Tablets','Capsules','Syrups','Injections','Creams','Drops'],
+    forms:['Tablet','Capsule','Syrup','Injection','Cream','Drop','Powder'],
+    products:s.map(x=>x.p),batches:s.map(x=>x.b),suppliers:[],patients:[],
+    purchases:[],sales:[],returns:[],users:[],log:[],seq:{}};
+}
+let DB=null;
+try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!DB||typeof DB!=='object')DB=defaults();
+{const D=defaults();for(const k in D)if(DB[k]===undefined)DB[k]=D[k]}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){alert('Could not save data in this browser.')}};
+save();
+
+const nextId=(p)=>{DB.seq[p]=(DB.seq[p]||0)+1;return p+'-'+String(DB.seq[p]).padStart(4,'0')};
+const logA=m=>{DB.log.unshift({t:new Date().toLocaleString(),m});DB.log=DB.log.slice(0,50)};
+const prod=id=>DB.products.find(p=>p.id===id);
+const prodName=id=>{const p=prod(id);return p?p.name:'(deleted)'};
+const status=p=>p.qty<=0?'out':p.qty<=p.reorder?'low':'in';
+const lowCount=()=>DB.products.filter(p=>status(p)!=='in').length;
+const expiring=days=>DB.batches.filter(b=>b.qty>0&&b.expiry<=addDays(days)).sort((a,b)=>a.expiry<b.expiry?-1:1);
+const sellable=pid=>DB.batches.filter(b=>b.productId===pid&&b.expiry>=today()).reduce((s,b)=>s+b.qty,0);
+function take(p,q,anyBatch){
+  p.qty-=q;
+  const bs=DB.batches.filter(b=>b.productId===p.id&&b.qty>0&&(anyBatch||b.expiry>=today())).sort((a,b)=>a.expiry<b.expiry?-1:1);
+  for(const b of bs){if(q<=0)break;const t=Math.min(b.qty,q);b.qty-=t;q-=t}
+}
+const badge=s=>({in:'<span class="b g">In Stock</span>',low:'<span class="b y">Low Stock</span>',out:'<span class="b r">Out of Stock</span>'}[s]);
+function expBadge(d){
+  if(d<today())return '<span class="b r">Expired</span>';
+  if(d<=addDays(90))return '<span class="b y">Expiring Soon</span>';
+  return '<span class="b g">OK</span>';
+}
+const tbl=(h,rows,empty='No records found.')=>`<div class="tw"><table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.join(''):`<tr><td colspan="${h.length}" class="empty">${empty}</td></tr>`}</tbody></table></div>`;
+const stat=(ic,t,v,s)=>`<div class="stat"><div class="ic">${ic}</div><div><small>${t}</small><b>${v}</b><small>${s}</small></div></div>`;
+const inRange=(d,r)=>(!r.from||d>=r.from)&&(!r.to||d<=r.to);
+
+function openM(t,h){$('mt').textContent=t;$('mb').innerHTML=h;$('modal').classList.remove('hide')}
+function closeM(){$('modal').classList.add('hide')}
+const merr=m=>{$('merr').innerHTML=`<div class="alert err">${m}</div>`};
+function toast(m,ok=true){const t=$('toast');t.textContent=m;t.className=(ok?'ok':'err')+' show';clearTimeout(toast.t);toast.t=setTimeout(()=>{t.className=''},2800)}
+
+/* ================= SESSION / ROLES ================= */
+let me=null,page='dashboard';
+try{const id=sessionStorage.getItem('mds_me');me=DB.users.find(u=>String(u.id)===id&&u.active)||null}catch(e){}
+const ACCESS={
+  'Admin':'all',
+  'Pharmacist':['dashboard','products','stock','purchases','sales','returns','suppliers','patients','reports'],
+  'Cashier':['dashboard','products','sales','patients'],
+  'Inventory Clerk':['dashboard','products','stock','purchases','returns','suppliers']
+};
+const can=pg=>{const a=ACCESS[me.role];return a==='all'||(a&&a.includes(pg))};
+const canEdit=()=>['Admin','Pharmacist','Inventory Clerk'].includes(me.role);
+const NAV=[
+ ['Main',[['dashboard','📊','Dashboard']]],
+ ['Inventory',[['products','📦','Products'],['stock','🗃️','Stock Levels']]],
+ ['Stock Movement',[['purchases','📥','Purchases'],['sales','🛒','Sales'],['returns','↩️','Returns']]],
+ ['Contacts',[['suppliers','🏭','Suppliers'],['patients','👤','Customers']]],
+ ['Management',[['reports','📈','Reports'],['users','👥','Users'],['settings','⚙️','Settings']]]
+];
+const titles={dashboard:'Dashboard',products:'Products',stock:'Stock Levels',purchases:'Purchases',sales:'Sales',returns:'Returns',suppliers:'Suppliers',patients:'Customers',reports:'Reports',users:'User Management',settings:'Settings'};
+
+/* ----- login ----- */
+function loginView(){
+  const first=DB.users.length===0;
+  $('root').innerHTML=`<div class="login"><div class="lbox"><div class="logo">💊</div>
+  <h1>${esc(DB.settings.name)}</h1><p class="sub">Inventory Management System</p>
+  ${first?'<p class="hint"><b>First time setup:</b> create the owner (Admin) account.</p><label>Full Name</label><input id="ln">':''}
+  <label>Email Address</label><input id="le" type="email">
+  <label>Password</label><input id="lp" type="password" maxlength="8">
+  ${first?'<label>Confirm Password</label><input id="lp2" type="password" maxlength="8">':''}
+  <p class="hint">Password: exactly 8 characters, at least 3 numbers, 3 English letters and 2 symbols (example: ab#c12$3)</p>
+  <button class="btn p full" onclick="doLogin()">${first?'Create Account':'Sign In'}</button>
+  <div id="lerr"></div></div></div>`;
+}
+function doLogin(){
+  const err=m=>{$('lerr').innerHTML=`<div class="alert err">${m}</div>`};
+  const e=$('le').value.trim().toLowerCase(),p=$('lp').value;
+  if(!validEmail(e))return err('Enter a valid email address.');
+  if(!validPassword(p))return err(PWRULE);
+  if(DB.users.length===0){
+    const n=$('ln').value.trim();
+    if(!n)return err('Full name is required.');
+    if(p!==$('lp2').value)return err('Passwords do not match.');
+    const u={id:uid(),name:n,email:e,role:'Admin',password:p,active:true,last:''};
+    DB.users.push(u);
+    return startSession(u);
+  }
+  const u=DB.users.find(x=>x.email===e&&x.password===p);
+  if(!u)return err('Wrong email or password.');
+  if(!u.active)return err('This account is disabled.');
+  startSession(u);
+}
+function startSession(u){
+  u.last=new Date().toLocaleString();save();me=u;
+  try{sessionStorage.setItem('mds_me',u.id)}catch(e){}
+  page='dashboard';render();
+}
+function logout(){me=null;try{sessionStorage.removeItem('mds_me')}catch(e){}render()}
+
+/* ----- shell ----- */
+function shell(){
+  const items=NAV.map(([g,list])=>{
+    const l=list.filter(i=>can(i[0]));
+    return l.length?`<div class="grp">${g}</div>`+l.map(([k,ic,t])=>`<a class="${page===k?'on':''}" onclick="go('${k}')">${ic} ${t}${k==='stock'&&lowCount()?`<span class="pill">${lowCount()}</span>`:''}</a>`).join(''):'';
+  }).join('');
+  const addBtn=(page==='dashboard'||page==='products')&&canEdit()?'<button class="btn p" onclick="productModal()">+ Add Product</button>':'';
+  $('root').innerHTML=`<div class="app"><aside class="side" id="side">
+   <div class="brand"><span>💊</span><div><b>${esc(DB.settings.name)}</b><small>IMS</small></div></div>${items}
+   <div class="me"><div class="av">${esc(me.name.slice(0,2).toUpperCase())}</div><div><b>${esc(me.name)}</b><small>${esc(me.role)}</small></div><button class="lo" onclick="logout()" title="Logout">⎋</button></div></aside>
+   <div class="main"><div class="top"><button class="burger" onclick="$('side').classList.toggle('open')">☰</button><h2>${titles[page]}</h2>${addBtn}</div><div id="view"></div></div></div>`;
+}
+function go(p){closeM();page=p;render()}
+function render(){
+  if(!me)return loginView();
+  if(!can(page))page='dashboard';
+  shell();
+  ({dashboard:vDash,products:vProducts,stock:vStock,purchases:vPurchases,sales:vSales,returns:vReturns,suppliers:vSuppliers,patients:vCustomers,reports:vReports,users:vUsers,settings:vSettings})[page]();
+}
+
+/* ================= DASHBOARD ================= */
+function vDash(){
+  const t=today(),ym=t.slice(0,7);
+  const low=DB.products.filter(p=>status(p)!=='in'),exp=expiring(90),ts=DB.sales.filter(s=>s.date===t);
+  const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return d});
+  const vals=days.map(d=>sum(DB.sales.filter(s=>s.date===ymd(d))));
+  const mx=Math.max(...vals,1);
+  const qa=[['products','📦 Add Product','productModal()'],['purchases','📥 Record Purchase','purchaseModal()'],['sales','🛒 Record Sale','saleModal()'],['reports','📈 View Reports',"go('reports')"],['stock','⚠️ Stock Alerts',"stockTab='low';go('stock')"]]
+    .filter(x=>can(x[0])&&(x[0]!=='products'||canEdit()));
+  $('view').innerHTML=`
+  <div class="stats">
+   ${stat('📦','Total Products',DB.products.length,DB.products.filter(p=>p.added.startsWith(ym)).length+' added this month')}
+   ${stat('⚠️','Low Stock Alerts',low.length,'At or below reorder level')}
+   ${stat('⏳','Expiring Soon',exp.length,'Within 90 days or expired')}
+   ${stat('💰',"Today's Sales",money(sum(ts)),ts.length+' transactions')}
+  </div>
+  <div class="card"><h3>Quick Actions</h3><div class="qa">${qa.map(x=>`<button class="btn" onclick="${x[2]}">${x[1]}</button>`).join('')}</div></div>
+  <div class="two">
+   <div class="card"><h3>📅 Weekly Sales</h3><div class="chart">${days.map((d,i)=>`<div class="col"><div class="bar" style="height:${Math.round(vals[i]/mx*115)}px" title="${money(vals[i])}"></div><small>${d.toLocaleDateString('en',{weekday:'short'})}</small></div>`).join('')}</div></div>
+   <div class="card"><h3>🕐 Recent Activity</h3>${DB.log.length?DB.log.slice(0,7).map(l=>`<div class="act">${esc(l.m)}<small>${esc(l.t)}</small></div>`).join(''):'<p class="muted">No activity yet.</p>'}</div>
+  </div>
+  <div class="two">
+   <div class="card"><h3>🔴 Low Stock Products ${can('stock')?`<a class="lnk" onclick="stockTab='low';go('stock')">View All</a>`:''}</h3>
+    ${tbl(['Product','Stock','Reorder','Status'],low.slice(0,6).map(p=>`<tr><td>${esc(p.name)}</td><td>${p.qty}</td><td>${p.reorder}</td><td>${badge(status(p))}</td></tr>`),'All products are well stocked.')}</div>
+   <div class="card"><h3>⏳ Expiring Soon ${can('stock')?`<a class="lnk" onclick="stockTab='expiring';go('stock')">View All</a>`:''}</h3>
+    ${tbl(['Product','Batch','Expiry','Qty'],exp.slice(0,6).map(b=>`<tr><td>${esc(prodName(b.productId))}</td><td>${esc(b.batch)}</td><td>${b.expiry}</td><td>${b.qty}</td></tr>`),'Nothing expiring soon.')}</div>
+  </div>`;
+}
+
+/* ================= PRODUCTS ================= */
+let pf={q:'',c:'',s:''};
+function vProducts(){
+  $('view').innerHTML=`<p class="muted">Manage your pharmaceutical product catalog</p>
+  <div class="card"><div class="filters">
+   <input placeholder="🔍 Search name, barcode, manufacturer" value="${esc(pf.q)}" oninput="pf.q=this.value;prodRows()">
+   <select onchange="pf.c=this.value;prodRows()"><option value="">All Categories</option>${DB.categories.map(c=>`<option value="${esc(c)}" ${pf.c===c?'selected':''}>${esc(c)}</option>`).join('')}</select>
+   <select onchange="pf.s=this.value;prodRows()"><option value="">All Stock</option><option value="low" ${pf.s==='low'?'selected':''}>Low Stock</option><option value="in" ${pf.s==='in'?'selected':''}>In Stock</option><option value="out" ${pf.s==='out'?'selected':''}>Out of Stock</option></select>
+  </div><div id="ptab"></div></div>`;
+  prodRows();
+}
+function prodRows(){
+  const q=pf.q.toLowerCase();
+  const l=DB.products.filter(p=>(!q||(p.name+' '+p.barcode+' '+p.manufacturer).toLowerCase().includes(q))&&(!pf.c||p.category===pf.c)&&(!pf.s||status(p)===pf.s));
+  $('ptab').innerHTML=tbl(['Product Name','Category','Dosage Form','Strength','Unit Price','Stock Qty','Status','Actions'],
+   l.map(p=>`<tr><td><b>${esc(p.name)}</b><br><small>${esc(p.manufacturer)}</small></td><td>${esc(p.category)}</td><td>${esc(p.form)}</td><td>${esc(p.strength)}</td><td>${money(p.price)}</td><td><b>${p.qty}</b></td><td>${badge(status(p))}</td><td>${canEdit()?`<button class="btn sm" onclick="productModal(${p.id})">Edit</button> <button class="btn sm d" onclick="delProduct(${p.id})">Delete</button>`:'-'}</td></tr>`));
+}
+function productModal(id){
+  const p=id?prod(id):{name:'',category:DB.categories[0]||'',form:DB.forms[0]||'',strength:'',manufacturer:'',barcode:'',price:'',reorder:10};
+  const opt=(arr,v)=>arr.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
+  openM(id?'✏️ Edit Product':'📦 Add New Product',`<div class="grid2">
+   <div><label>Product Name *</label><input id="pn" value="${esc(p.name)}"></div>
+   <div><label>Category *</label><select id="pc">${opt(DB.categories,p.category)}</select></div>
+   <div><label>Manufacturer</label><input id="pm" value="${esc(p.manufacturer)}"></div>
+   <div><label>Barcode</label><input id="pb" value="${esc(p.barcode)}"></div>
+   <div><label>Dosage Form</label><select id="pfm">${opt(DB.forms,p.form)}</select></div>
+   <div><label>Strength</label><input id="ps" value="${esc(p.strength)}" placeholder="e.g. 500mg"></div>
+   <div><label>Unit Price (Rs) *</label><input id="pp" type="number" min="0" step="any" value="${esc(p.price)}"></div>
+   <div><label>Reorder Level</label><input id="pr" type="number" min="0" step="1" value="${esc(p.reorder)}"></div>
+   ${id?'':`<div><label>Opening Stock Qty</label><input id="po" type="number" min="0" step="1" value="0"></div>
+   <div><label>Opening Stock Expiry</label><input id="pe" type="date"></div>`}
+  </div><div id="merr"></div>
+  <div class="acts"><button class="btn" onclick="closeM()">Cancel</button><button class="btn p" onclick="saveProduct(${id||0})">Save Product</button></div>`);
+}
+function saveProduct(id){
+  const name=$('pn').value.trim(),price=parseFloat($('pp').value),reorder=parseInt($('pr').value,10);
+  if(!name)return merr('Product name is required.');
+  if(!isFinite(price)||price<0)return merr('Enter a valid unit price.');
+  if(!isFinite(reorder)||reorder<0)return merr('Enter a valid reorder level.');
+  const d={name,category:$('pc').value,manufacturer:$('pm').value.trim(),barcode:$('pb').value.trim(),form:$('pfm').value,strength:$('ps').value.trim(),price,reorder};
+  if(id){Object.assign(prod(id),d);logA('Updated product '+name)}
+  else{
+    const q=parseInt($('po').value,10)||0,exp=$('pe').value;
+    if(q<0)return merr('Opening stock cannot be negative.');
+    if(q>0&&!exp)return merr('Enter the expiry date of the opening stock.');
+    const p={id:uid(),qty:q,added:today(),...d};
+    DB.products.push(p);
+    if(q>0)DB.batches.push({id:uid(),productId:p.id,batch:'OPENING',expiry:exp,qty:q});
+    logA('Added product '+name);
+  }
+  save();closeM();toast('Product saved.');render();
+}
+function delProduct(id){
+  const p=prod(id);if(!p||!confirm('Delete '+p.name+'?'))return;
+  DB.products=DB.products.filter(x=>x.id!==id);
+  DB.batches=DB.batches.filter(b=>b.productId!==id);
+  logA('Deleted product '+p.name);save();render();
+}
+
+/* ================= STOCK LEVELS ================= */
+let stockTab='overview';
+function vStock(){
+  const tabs=[['overview','Overview'],['low','Low Stock'],['expiring','Expiring Soon'],['batch','Batch Tracking']];
+  const bRow=b=>`<tr><td>${esc(prodName(b.productId))}</td><td>${esc(b.batch)}</td><td>${b.expiry}</td><td>${b.qty}</td><td>${expBadge(b.expiry)}</td></tr>`;
+  const bHead=['Product','Batch No.','Expiry','Qty','Status'];
+  let body='';
+  if(stockTab==='overview')body=tbl(['Product','Category','Stock Qty','Reorder Level','Status'],DB.products.map(p=>`<tr><td>${esc(p.name)} ${esc(p.strength)}</td><td>${esc(p.category)}</td><td><b>${p.qty}</b></td><td>${p.reorder}</td><td>${badge(status(p))}</td></tr>`));
+  if(stockTab==='low')body=tbl(['Product','Stock Qty','Reorder Level','Status'],DB.products.filter(p=>status(p)!=='in').map(p=>`<tr><td>${esc(p.name)} ${esc(p.strength)}</td><td><b>${p.qty}</b></td><td>${p.reorder}</td><td>${badge(status(p))}</td></tr>`),'No low stock products.');
+  if(stockTab==='expiring')body=tbl(bHead,expiring(90).map(bRow),'Nothing expiring within 90 days.');
+  if(stockTab==='batch')body=tbl(bHead,DB.batches.filter(b=>b.qty>0).sort((a,b)=>a.expiry<b.expiry?-1:1).map(bRow),'No batches in stock.');
+  $('view').innerHTML=`<p class="muted">Monitor inventory, alerts and expiry</p>
+  <div class="tabs">${tabs.map(([k,t])=>`<button class="tab ${stockTab===k?'on':''}" onclick="stockTab='${k}';vStock()">${t}</button>`).join('')}</div>
+  <div class="card">${body}</div>`;
+}
+
+/* ================= PURCHASES ================= */
+let pur={from:'',to:''};
+function vPurchases(){
+  const l=DB.purchases.filter(x=>inRange(x.date,pur)).slice().reverse();
+  $('view').innerHTML=`<div class="bar-h"><p class="muted">Track all incoming stock and supplier orders</p><button class="btn p" onclick="purchaseModal()">+ Record Purchase</button></div>
+  <div class="card"><div class="filters"><input type="date" value="${pur.from}" onchange="pur.from=this.value;vPurchases()"> to <input type="date" value="${pur.to}" onchange="pur.to=this.value;vPurchases()"></div>
+  ${tbl(['Purchase ID','Supplier','Product','Qty','Batch No.','Expiry','Date','Total'],l.map(x=>`<tr><td>${x.id}</td><td>${esc(x.supplier)}</td><td>${esc(x.product)}</td><td>${x.qty}</td><td>${esc(x.batch)}</td><td>${x.expiry}</td><td>${x.date}</td><td>${money(x.total)}</td></tr>`))}
+  <p><b>Total: ${money(sum(l))}</b></p></div>`;
+}
+function purchaseModal(){
+  if(!DB.suppliers.length)return toast('Add a supplier first (Suppliers page).',false);
+  if(!DB.products.length)return toast('Add a product first.',false);
+  openM('📥 Record New Purchase',`<div class="grid2">
+   <div><label>Supplier *</label><select id="uS">${DB.suppliers.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></div>
+   <div><label>Product *</label><select id="uP">${DB.products.map(p=>`<option value="${p.id}">${esc(p.name)} ${esc(p.strength)}</option>`).join('')}</select></div>
+   <div><label>Quantity *</label><input id="uQ" type="number" min="1" step="1"></div>
+   <div><label>Unit Cost (Rs)</label><input id="uC" type="number" min="0" step="any"></div>
+   <div><label>Batch Number</label><input id="uB"></div>
+   <div><label>Expiry Date *</label><input id="uE" type="date" min="${today()}"></div>
+   <div><label>Purchase Date</label><input id="uD" type="date" value="${today()}"></div>
+   <div><label>Invoice Number</label><input id="uI"></div>
+  </div><div id="merr"></div>
+  <div class="acts"><button class="btn" onclick="closeM()">Cancel</button><button class="btn p" onclick="savePurchase()">Record Purchase</button></div>`);
+}
+function savePurchase(){
+  const sid=+$('uS').value,pid=+$('uP').value,q=parseInt($('uQ').value,10),cost=parseFloat($('uC').value)||0;
+  const exp=$('uE').value,date=$('uD').value||today(),batch=$('uB').value.trim()||'N/A';
+  const s=DB.suppliers.find(x=>x.id===sid),p=prod(pid);
+  if(!s||!p)return merr('Select a supplier and a product.');
+  if(!isFinite(q)||q<1)return merr('Enter a valid quantity.');
+  if(cost<0)return merr('Unit cost cannot be negative.');
+  if(!exp)return merr('Expiry date is required.');
+  if(exp<=date)return merr('Expiry date must be after the purchase date.');
+  p.qty+=q;
+  const b=DB.batches.find(x=>x.productId===pid&&x.batch===batch&&x.expiry===exp);
+  if(b)b.qty+=q;else DB.batches.push({id:uid(),productId:pid,batch,expiry:exp,qty:q});
+  DB.purchases.push({id:nextId('PO'),supplierId:sid,supplier:s.name,productId:pid,product:p.name,qty:q,cost,batch,expiry:exp,date,invoice:$('uI').value.trim(),total:q*cost});
+  logA(`Purchased ${q} x ${p.name} from ${s.name}`);
+  save();closeM();toast('Purchase recorded. Stock updated.');render();
+}
+
+/* ================= SALES ================= */
+let sal={from:'',to:''};
+function vSales(){
+  const l=DB.sales.filter(x=>inRange(x.date,sal)).slice().reverse();
+  $('view').innerHTML=`<div class="bar-h"><p class="muted">All outgoing stock and revenue transactions</p><button class="btn p" onclick="saleModal()">+ Record Sale</button></div>
+  <div class="card"><div class="filters"><input type="date" value="${sal.from}" onchange="sal.from=this.value;vSales()"> to <input type="date" value="${sal.to}" onchange="sal.to=this.value;vSales()"></div>
+  ${tbl(['Sale ID','Product','Customer','Qty','Price','Discount','Total','Date'],l.map(x=>`<tr><td>${x.id}</td><td>${esc(x.product)}</td><td>${esc(x.patient)}</td><td>${x.qty}</td><td>${money(x.price)}</td><td>${x.discount}%</td><td>${money(x.total)}</td><td>${x.date}</td></tr>`))}
+  <p><b>Total: ${money(sum(l))}</b></p></div>`;
+}
+function saleModal(){
+  const av=DB.products.filter(p=>p.qty>0);
+  if(!av.length)return toast('No medicine in stock.',false);
+  openM('🛒 Record Sale',`<div class="grid2">
+   <div class="full"><label>Product *</label><select id="sP" onchange="saleCalc(true)">${av.map(p=>`<option value="${p.id}">${esc(p.name)} ${esc(p.strength)} — ${money(p.price)} (Stock: ${p.qty})</option>`).join('')}</select></div>
+   <div><label>Quantity *</label><input id="sQ" type="number" min="1" step="1" value="1" oninput="saleCalc()"></div>
+   <div><label>Unit Price (Rs)</label><input id="sU" type="number" min="0" step="any" oninput="saleCalc()"></div>
+   <div><label>Discount (%)</label><input id="sD" type="number" min="0" max="100" step="any" value="0" oninput="saleCalc()"></div>
+   <div><label>Total (Rs)</label><input id="sT" readonly></div>
+   <div class="full"><label>Customer *</label><select id="sC" onchange="$('sNew').classList.toggle('hide',this.value!=='new')">${DB.patients.map(c=>`<option value="${c.id}">${esc(c.name)} (${esc(c.phone)})</option>`).join('')}<option value="new">➕ New customer…</option></select></div>
+   <div id="sNew" class="full grid2 hide">
+    <div><label>Customer Name *</label><input id="sN"></div>
+    <div><label>Phone No * (11 digits)</label><input id="sPh" maxlength="11" inputmode="numeric" oninput="onlyDigits(this)"></div>
+   </div>
+   <div class="full"><label>Prescription No. (Optional)</label><input id="sR"></div>
+  </div><div id="merr"></div>
+  <div class="acts"><button class="btn" onclick="closeM()">Cancel</button><button class="btn p" onclick="saveSale()">Record Sale</button></div>`);
+  $('sNew').classList.toggle('hide',$('sC').value!=='new');
+  saleCalc(true);
+}
+function saleCalc(setPrice){
+  const p=prod(+$('sP').value);
+  if(setPrice&&p)$('sU').value=p.price;
+  const q=parseFloat($('sQ').value)||0,u=parseFloat($('sU').value)||0,d=parseFloat($('sD').value)||0;
+  $('sT').value=(Math.round(q*u*(1-d/100)*100)/100).toFixed(2);
+}
+function addCustomer(o){
+  const c={id:uid(),code:nextId('C'),name:o.name,phone:o.phone,dob:o.dob||'',gender:o.gender||'',email:o.email||'',address:o.address||'',notes:o.notes||'',added:today()};
+  DB.patients.push(c);return c;
+}
+function saveSale(){
+  const p=prod(+$('sP').value),q=parseInt($('sQ').value,10),u=parseFloat($('sU').value),d=parseFloat($('sD').value)||0;
+  if(!p)return merr('Select a product.');
+  if(!isFinite(q)||q<1)return merr('Enter a valid quantity.');
+  if(!isFinite(u)||u<0)return merr('Enter a valid price.');
+  if(d<0||d>100)return merr('Discount must be between 0 and 100.');
+  if(q>p.qty)return merr('Only '+p.qty+' in stock.');
+  const ok=sellable(p.id);
+  if(q>ok)return merr('Only '+ok+' non-expired units are available.');
+  let c;const cv=$('sC').value;
+  if(cv==='new'){
+    const n=$('sN').value.trim(),ph=$('sPh').value.trim();
+    if(!n)return merr('Customer name is required.');
+    if(!validPhone(ph))return merr('Phone number must be exactly 11 digits.');
+    c=DB.patients.find(x=>x.phone===ph)||addCustomer({name:n,phone:ph});
+  }else c=DB.patients.find(x=>String(x.id)===cv);
+  if(!c)return merr('Select a customer.');
+  take(p,q);
+  const total=Math.round(q*u*(1-d/100)*100)/100;
+  DB.sales.push({id:nextId('S'),productId:p.id,product:p.name,patientId:c.id,patient:c.name,qty:q,price:u,discount:d,total,date:today(),rx:$('sR').value.trim(),by:me.name});
+  logA(`Sold ${q} x ${p.name} to ${c.name} (${money(total)})`);
+  save();closeM();toast('Sale recorded. Stock reduced.');render();
+}
+
+/* ================= RETURNS ================= */
+let retTab='Customer';
+function vReturns(){
+  const l=DB.returns.filter(r=>r.type===retTab).slice().reverse();
+  $('view').innerHTML=`<div class="bar-h"><p class="muted">Customer and supplier returns management</p><button class="btn p" onclick="returnModal()">+ Record Return</button></div>
+  <div class="tabs"><button class="tab ${retTab==='Customer'?'on':''}" onclick="retTab='Customer';vReturns()">Customer Returns</button><button class="tab ${retTab==='Supplier'?'on':''}" onclick="retTab='Supplier';vReturns()">Supplier Returns</button></div>
+  <div class="card">${tbl(['Return ID','Type','Product','Qty','Reason','Date','Status'],l.map(r=>`<tr><td>${r.id}</td><td>${r.type}</td><td>${esc(r.product)}</td><td>${r.qty}</td><td>${esc(r.reason)}</td><td>${r.date}</td><td>${esc(r.status)}</td></tr>`))}</div>`;
+}
+function returnModal(){
+  if(!DB.products.length)return toast('Add a product first.',false);
+  openM('↩️ Record Return',`<div class="grid2">
+   <div><label>Return Type</label><select id="rT"><option value="Customer">Customer Return</option><option value="Supplier">Supplier Return</option></select></div>
+   <div><label>Product *</label><select id="rP">${DB.products.map(p=>`<option value="${p.id}">${esc(p.name)} ${esc(p.strength)}</option>`).join('')}</select></div>
+   <div><label>Quantity *</label><input id="rQ" type="number" min="1" step="1" value="1"></div>
+   <div><label>Reason</label><select id="rR"><option>Expired</option><option>Damaged</option><option>Wrong Item</option><option>Patient Refusal</option><option>Overstocked</option></select></div>
+   <div class="full"><label>Notes</label><textarea id="rN" rows="2"></textarea></div>
+  </div><p class="hint">Customer return: restocked unless the reason is Expired or Damaged. Supplier return: removed from stock.</p>
+  <div id="merr"></div><div class="acts"><button class="btn" onclick="closeM()">Cancel</button><button class="btn p" onclick="saveReturn()">Record Return</button></div>`);
+}
+function saveReturn(){
+  const type=$('rT').value,p=prod(+$('rP').value),q=parseInt($('rQ').value,10),reason=$('rR').value;
+  if(!p)return merr('Select a product.');
+  if(!isFinite(q)||q<1)return merr('Enter a valid quantity.');
+  let st;
+  if(type==='Customer'){
+    if(reason==='Expired'||reason==='Damaged')st='Written off';
+    else{
+      const b=DB.batches.filter(x=>x.productId===p.id).sort((a,c)=>a.expiry<c.expiry?1:-1)[0];
+      if(!b)return merr('No batch found to restock this product.');
+      b.qty+=q;p.qty+=q;st='Restocked';
+    }
+  }else{
+    if(q>p.qty)return merr('Only '+p.qty+' in stock.');
+    take(p,q,true);st='Returned to supplier';
+  }
+  DB.returns.push({id:nextId('R'),type,productId:p.id,product:p.name,qty:q,reason,notes:$('rN').value.trim(),date:today(),status:st});
+  logA(`${type} return: ${q} x ${p.name} (${st})`);
+  save();closeM();toast('Return recorded.');render();
+}
+
+/* ================= SUPPLIERS ================= */
+function vSuppliers(){
+  const rows=DB.suppliers.map(s=>{
+    const po=DB.purchases.filter(x=>x.supplierId===s.id);
+    const last=po.length?po[po.length-1].date:'-';
+    return `<tr><td><b>${esc(s.name)}</b><br><small>${esc(s.contact)}</small></td><td>${esc(s.phone)}</td><td>${last}</td><td>${po.length}</td><td>${money(sum(po))}</td><td>${money(s.limit)}</td><td><button class="btn sm d" onclick="delSupplier(${s.id})">Delete</button></td></tr>`;
+  });
+  $('view').innerHTML=`<div class="bar-h"><p class="muted">Manage your pharmaceutical suppliers</p><button class="btn p" onclick="supplierModal()">+ Add Supplier</button></div>
+  <div class="card"><h3>Purchase History by Supplier</h3>${tbl(['Supplier','Phone','Last Purchase','Total Orders','Total Value','Credit Limit','Actions'],rows,'No suppliers yet.')}</div>`;
+}
+function supplierModal(){
+  openM('🏭 Add Supplier',`<div class="grid2">
+   <div><label>Supplier Name *</label><input id="mN"></div><div><label>Contact Person</label><input id="mC"></div>
+   <div><label>Phone</label><input id="mP"></div><div><label>Email</label><input id="mE" type="email"></div>
+   <div><label>Address</label><input id="mA"></div><div><label>Credit Limit (Rs)</label><input id="mL" type="number" min="0" step="any" value="0"></div>
+  </div><div id="merr"></div><div class="acts"><button class="btn" onclick="closeM()">Cancel</button><button class="btn p" onclick="saveSupplier()">Save Supplier</button></div>`);
+}
+function saveSupplier(){
+  const n=$('mN').value.trim(),em=$('mE').value.trim();
+  if(!n)return merr('Supplier name is required.');
+  if(em&&!validEmail(em))return merr('Enter a valid email or leave it empty.');
+  DB.suppliers.push({id:uid(),name:n,contact:$('mC').value.trim(),phone:$('mP').value.trim(),email:em,address:$('mA').value.trim(),limit:parseFloat($('mL').value)||0});
+  logA('Added supplier '+n);save();closeM();toast('Supplier saved.');render();
+}
+function delSupplier(id){
+  const s=DB.suppliers.find(x=>x.id===id);if(!s||!confirm('Delete '+s.name+'?'))return;
+  DB.suppliers=DB.suppliers.filter(x=>x.id!==id);save();render();
+}
+
+/* ================= CUSTOMERS ================= */
+let cq='';
+const age=d=>d?Math.max(0,Math.floor((Date.now()-new Date(d))/(365.25*864e5))):'-';
+function vCustomers(){
+  $('view').innerHTML=`<div class="bar-h"><p class="muted">Customer records and purchase history</p><button class="btn p" onclick="customerModal()">+ Add Customer</button></div>
+  <div class="card"><div class="filters"><input placeholder="🔍 Search name, phone or ID" value="${esc(cq)}" oninput="cq=this.value;custRows()"></div><div id="ctab"></div></div>`;
+  custRows();
+}
+function custRows(){
+  const q=cq.toLowerCase();
+  const l=DB.patients.filter(c=>!q||(c.name+' '+c.phone+' '+c.code).toLowerCase().includes(q));
+  $('ctab').innerHTML=tbl(['Customer ID','Name','Age','Contact','Last Visit','Purchases','Actions'],l.map(c=>{
+    const s=DB.sales.filter(x=>x.patientId===c.id);
+    return `<tr><td>${c.code}</td><td><b>${esc(c.name)}</b></td><td>${age(c.dob)}</td><td>${esc(c.phone)}<br><small>${esc(c.email)}</small></td><td>${s.length?s[s.length-1].date:'-'}</td><td>${s.length}</td><td><button class="btn sm" onclick="custHistory(${c.id})">History</button> <button class="btn sm d" onclick="delCustomer(${c.id})">Delete</button></td></tr>`;
+  }),'No customers yet.');
+}
+function customerModal(){
+  openM('👤 Add Customer',`<div class="grid2">
+   <div><label>Full Name *</label><input id="cN"></div>
+   <div><label>Phone No * (11 digits)</label><input id="cP" maxlength="11" inputmode="numeric" oninput="onlyDigits(this)"></div>
+   <div><label>Date of Birth</label><input id="cD" type="date" max="${today()}"></div>
+   <div><label>Gender</label><select id="cG"><option></option><option>Male</option><option>Female</option><option>Other</option></select></div>
+   <div><label>Email</label><input id="cE" type="email"></div><div><label>Address</label><input id="cA"></div>
+   <div class="full"><label>Allergies / Notes</label><textarea id="cT" rows="2"></textarea></div>
+  </div><div id="merr"></div><div class="acts"><button class="btn" onclick="closeM()">Cancel</button><button class="btn p" onclick="saveCustomer()">Save Customer</button></div>`);
+}
+function saveCustomer(){
+  const n=$('cN').value.trim(),ph=$('cP').value.trim(),em=$('cE').value.trim();
+  if(!n)return merr('Name is required.');
+  if(!validPhone(ph))return merr('Phone number must be exactly 11 digits.');
+  if(em&&!validEmail(em))return merr('Enter a valid email or leave it empty.');
+  if(DB.patients.some(x=>x.phone===ph))return merr('A customer with this phone number already exists.');
+  addCustomer({name:n,phone:ph,dob:$('cD').value,gender:$('cG').value,email:em,address:$('cA').value.trim(),notes:$('cT').value.trim()});
+  logA('Added customer '+n);save();closeM();toast('Customer saved.');render();
+}
+function custHistory(id){
+  const c=DB.patients.find(x=>x.id===id);if(!c)return;
+  const l=DB.sales.filter(s=>s.patientId===id).slice().reverse();
+  openM('👤 '+c.name+' — Purchase History',tbl(['Date','Product','Qty','Total','Rx No.'],l.map(s=>`<tr><td>${s.date}</td><td>${esc(s.product)}</td><td>${s.qty}</td><td>${money(s.total)}</td><td>${esc(s.rx||'-')}</td></tr>`),'No purchases yet.')+(c.notes?`<p><b>Notes:</b> ${esc(c.notes)}</p>`:''));
+}
+function delCustomer(id){
+  const c=DB.patients.find(x=>x.id===id);if(!c||!confirm('Delete '+c.name+'?'))return;
+  DB.patients=DB.patients.filter(x=>x.id!==id);save();render();
+}
+
+/* ================= REPORTS ================= */
+let repTab='sales';
+function vReports(){
+  const tabs=[['sales','Sales'],['movement','Stock Movement'],['low','Low Stock'],['expiry','Expiry'],['supplier','Supplier']];
+  let body='';
+  if(repTab==='sales'){
+    const t=today(),ym=t.slice(0,7),y=t.slice(0,4),f=pre=>DB.sales.filter(s=>s.date.startsWith(pre));
+    const months=[...Array(12)].map((_,i)=>{const l=f(y+'-'+pad(i+1));return `<tr><td>${new Date(+y,i,1).toLocaleString('en',{month:'long'})}</td><td>${l.length}</td><td>${money(sum(l))}</td></tr>`});
+    const top={};f(y).forEach(s=>{top[s.product]=(top[s.product]||0)+s.qty});
+    const topRows=Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([n,q])=>`<tr><td>${esc(n)}</td><td>${q}</td></tr>`);
+    body=`<div class="stats">${stat('📅','Today',money(sum(f(t))),f(t).length+' sales')}${stat('🗓️','This Month',money(sum(f(ym))),f(ym).length+' sales')}${stat('📆','This Year ('+y+')',money(sum(f(y))),f(y).length+' sales')}</div>
+    <div class="two"><div class="card"><h3>Month-wise Sales (${y})</h3>${tbl(['Month','Sales','Revenue'],months)}</div>
+    <div class="card"><h3>Top Selling Products (${y})</h3>${tbl(['Product','Qty Sold'],topRows,'No sales yet.')}</div></div>`;
+  }
+  if(repTab==='movement'){
+    const ev=[
+      ...DB.purchases.map(x=>({d:x.date,r:x.id,t:'Purchase',p:x.product,q:'+'+x.qty})),
+      ...DB.sales.map(x=>({d:x.date,r:x.id,t:'Sale',p:x.product,q:'-'+x.qty})),
+      ...DB.returns.map(x=>({d:x.date,r:x.id,t:x.type+' Return ('+x.status+')',p:x.product,q:x.status==='Restocked'?'+'+x.qty:x.status==='Written off'?'0':'-'+x.qty}))
+    ].sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);
+    body=`<div class="card">${tbl(['Date','Reference','Type','Product','Qty Change'],ev.map(e=>`<tr><td>${e.d}</td><td>${e.r}</td><td>${esc(e.t)}</td><td>${esc(e.p)}</td><td>${e.q}</td></tr>`))}</div>`;
+  }
+  if(repTab==='low')body=`<div class="card">${tbl(['Product','Stock Qty','Reorder Level','Status'],DB.products.filter(p=>status(p)!=='in').map(p=>`<tr><td>${esc(p.name)} ${esc(p.strength)}</td><td>${p.qty}</td><td>${p.reorder}</td><td>${badge(status(p))}</td></tr>`),'No low stock products.')}</div>`;
+  if(repTab==='expiry')body=`<div class="card">${tbl(['Product','Batch No.','Expiry','Qty','Status'],expiring(90).map(b=>`<tr><td>${esc(prodName(b.productId))}</td><td>${esc(b.batch)}</td><td>${b.expiry}</td><td>${b.qty}</td><td>${expBadge(b.expiry)}</td></tr>`),'Nothing expiring within 90 days.')}</div>`;
+  if(repTab==='supplier')body=`<div class="card">${tbl(['Supplier','Orders','Total Value','Last Purchase'],DB.suppliers.map(s=>{const po=DB.purchases.filter(x=>x.supplierId===s.id);return `<tr><td>${esc(s.name)}</td><td>${po.length}</td><td>${money(sum(po))}</td><td>${po.length?po[po.length-1].date:'-'}</td></tr>`}),'No suppliers yet.')}</div>`;
+  $('view').innerHTML=`<div class="bar-h"><p class="muted">Analytics and business insights</p><button class="btn" onclick="window.print()">🖨️ Print</button></div>
+  <div class="tabs">${tabs.map(([k,t])=>`<button class="tab ${repTab===k?'on':''}" onclick="repTab='${k}';vReports()">${t}</button>`).join('')}</div>${body}`;
+}
+
+/* ================= USERS ================= */
+function vUsers(){
+  $('view').innerHTML=`<div class="bar-h"><p class="muted">Manage staff accounts and permissions</p><button class="btn p" onclick="userModal()">+ Add User</button></div>
+  <div class="card">${tbl(['Name','Email','Role','Status','Last Login','Actions'],DB.users.map(u=>`<tr><td><b>${esc(u.name)}</b></td><td>${esc(u.email)}</td><td>${esc(u.role)}</td><td>${u.active?'<span class="b g">Active</span>':'<span class="b r">Disabled</span>'}</td><td>${esc(u.last||'-')}</td><td>${u.id===me.id?'(you)':`<button class="btn sm" onclick="toggleUser(${u.id})">${u.active?'Disable':'Enable'}</button> <button class="btn sm d" onclick="delUser(${u.id})">Delete</button>`}</td></tr>`))}</div>`;
+}
+function userModal(){
+  openM('👥 Add Staff User',`<div class="grid2">
+   <div><label>Full Name *</label><input id="uN"></div><div><label>Email *</label><input id="uE2" type="email"></div>
+   <div><label>Role *</label><select id="uR"><option>Admin</option><option>Pharmacist</option><option>Cashier</option><option>Inventory Clerk</option></select></div><div></div>
+   <div><label>Password *</label><input id="uPw" type="password" maxlength="8"></div><div><label>Confirm Password *</label><input id="uPw2" type="password" maxlength="8"></div>
+  </div><p class="hint">Password: exactly 8 characters, at least 3 numbers, 3 English letters, 2 symbols.</p>
+  <div id="merr"></div><div class="acts"><button class="btn" onclick="closeM()">Cancel</button><button class="btn p" onclick="saveUser()">Create Account</button></div>`);
+}
+function saveUser(){
+  const n=$('uN').value.trim(),e=$('uE2').value.trim().toLowerCase(),p=$('uPw').value;
+  if(!n)return merr('Full name is required.');
+  if(!validEmail(e))return merr('Enter a valid email.');
+  if(DB.users.some(u=>u.email===e))return merr('This email is already used.');
+  if(!validPassword(p))return merr(PWRULE);
+  if(p!==$('uPw2').value)return merr('Passwords do not match.');
+  DB.users.push({id:uid(),name:n,email:e,role:$('uR').value,password:p,active:true,last:''});
+  logA('Created user '+n);save();closeM();toast('User created.');render();
+}
+function toggleUser(id){const u=DB.users.find(x=>x.id===id);if(!u||id===me.id)return;u.active=!u.active;save();render()}
+function delUser(id){const u=DB.users.find(x=>x.id===id);if(!u||id===me.id||!confirm('Delete '+u.name+'?'))return;DB.users=DB.users.filter(x=>x.id!==id);save();render()}
+
+/* ================= SETTINGS ================= */
+function vSettings(){
+  const s=DB.settings;
+  const list=(key,title,inp)=>`<div class="card"><h3>${title}</h3><div class="filters"><input id="${inp}" placeholder="Add new"><button class="btn p" onclick="addList('${key}','${inp}')">+ Add</button></div>${DB[key].map((x,i)=>`<span class="chip">${esc(x)} <span onclick="remList('${key}',${i})">✕</span></span>`).join('')}</div>`;
+  $('view').innerHTML=`<div class="card"><h3>🏥 Pharmacy Details</h3><div class="grid2">
+   <div><label>Pharmacy Name *</label><input id="stN" value="${esc(s.name)}"></div><div><label>Phone</label><input id="stP" value="${esc(s.phone)}"></div>
+   <div><label>Address</label><input id="stA" value="${esc(s.address)}"></div><div><label>Email</label><input id="stE" value="${esc(s.email)}"></div>
+   <div><label>License Number</label><input id="stL" value="${esc(s.license)}"></div></div>
+   <div class="acts"><button class="btn p" onclick="saveSettings()">Save Changes</button></div></div>
+  ${list('categories','🗂️ Categories','nc')}${list('forms','📐 Dosage Forms','nf')}`;
+}
+function saveSettings(){
+  const n=$('stN').value.trim();if(!n)return toast('Pharmacy name is required.',false);
+  DB.settings={name:n,phone:$('stP').value.trim(),address:$('stA').value.trim(),email:$('stE').value.trim(),license:$('stL').value.trim()};
+  save();toast('Settings saved.');render();
+}
+function addList(key,inp){
+  const v=$(inp).value.trim();if(!v)return;
+  if(DB[key].some(x=>x.toLowerCase()===v.toLowerCase()))return toast('Already exists.',false);
+  DB[key].push(v);save();vSettings();
+}
+function remList(key,i){
+  if(DB[key].length<=1)return toast('Keep at least one item.',false);
+  DB[key].splice(i,1);save();vSettings();
+}
+
+/* ================= START ================= */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!me&&$('lp'))doLogin();
+  if(e.key==='Escape')closeM();
+});
+render();
+</script>
+</body>
+</html>
